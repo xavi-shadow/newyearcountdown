@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Year Countdown 🎉</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Poppins, sans-serif;
+      background: linear-gradient(135deg, #0b1026, #1a1f3c);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-family: "Great Vibes", cursive;
+      font-size: 3rem;
+      color: #ffcc00;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 12px rgba(255,255,255,0.6);
+    }
+
+    .countdown {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .unit {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      min-width: 80px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+
+    .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ff3e6c;
+    }
+
+    .label {
+      font-size: 0.9rem;
+      color: #ccc;
+      text-transform: uppercase;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #ffcc00, #ff3e6c);
+      border: none;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #111;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      transition: transform 0.2s ease;
+    }
+    .btn:hover { transform: scale(1.05); }
+
+    #message {
+      margin-top: 1.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #00d38d;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <h1 id="headline">New Year’s Countdown</h1>
+  <div class="countdown">
+    <div class="unit"><div class="value" id="days">--</div><div class="label">Days</div></div>
+    <div class="unit"><div class="value" id="hours">--</div><div class="label">Hours</div></div>
+    <div class="unit"><div class="value" id="minutes">--</div><div class="label">Minutes</div></div>
+    <div class="unit"><div class="value" id="seconds">--</div><div class="label">Seconds</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="shareWhatsApp">Share on WhatsApp</button>
+    <button class="btn" id="shareFacebook">Share on Facebook</button>
+  </div>
+
+  <div id="message"></div>
+
+  <!-- Sound effect -->
+  <audio id="newYearSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto"></audio>
+
+  <script>
+    const headline = document.getElementById('headline');
+    const elDays = document.getElementById('days');
+    const elHours = document.getElementById('hours');
+    const elMinutes = document.getElementById('minutes');
+    const elSeconds = document.getElementById('seconds');
+    const message = document.getElementById('message');
+    const sound = document.getElementById('newYearSound');
+
+    const target = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+
+    function format(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        elDays.textContent = '00';
+        elHours.textContent = '00';
+        elMinutes.textContent = '00';
+        elSeconds.textContent = '00';
+        headline.textContent = '🎉 Happy New Year! 🎉';
+        message.textContent = 'Wishing you joy, health, and success!';
+        sound.play(); // play sound exactly at midnight
+        launchConfetti();
+        clearInterval(timer);
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      elDays.textContent = format(days);
+      elHours.textContent = format(hours);
+      elMinutes.textContent = format(minutes);
+      elSeconds.textContent = format(seconds);
+    }
+
+    const timer = setInterval(tick, 1000);
+    tick();
+
+    // Confetti
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let confettiPieces = [];
+
+    function launchConfetti() {
+      for (let i = 0; i < 150; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: 8,
+          h: 14,
+          color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+          vy: Math.random() * 3 + 2,
+          vx: (Math.random() - 0.5) * 2,
+          rot: Math.random() * 360
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 0.02;
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+
+    // Share buttons
+    document.getElementById('shareWhatsApp').addEventListener('click', () => {
+      const url = window.location.href;
+      const text = `🎉 Countdown to New Year! Join me here: ${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    });
+
+    document.getElementById('shareFacebook').addEventListener('click', () => {
+      const url = window.location.href;
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+    });
+  </script>
+</body>
+</html>
